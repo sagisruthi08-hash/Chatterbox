@@ -1,0 +1,436 @@
+# Chat Application - Development Plan
+
+A step-by-step plan for designing and building a chat application in Figma, covering 14 screens, reusable components, navigation flows, functional requirements, project structure, technologies, and a development/testing order.
+
+---
+
+## 1. Overview
+
+| # | Page | Purpose |
+|---|------|---------|
+| 1 | Login | Authentication entry point |
+| 2 | Sign Up | New user registration |
+| 3 | Chat Window | One-on-one / group conversation view |
+| 4 | Chat List | Overview of all conversations |
+| 5 | Notifications | Alerts and updates feed |
+| 6 | New Chat | Start a fresh conversation |
+| 7 | Profile | User account and presence details |
+| 8 | Settings | App configuration and preferences |
+| 9 | Media | Shared photos, files, and links |
+| 10 | Calls | Voice/video call history and dialer |
+| 11 | Themes | Appearance customization |
+| 12 | Groups | Group management and creation |
+| 13 | Help & Support | User assistance and FAQ |
+| 14 | About | App version and legal info |
+
+---
+
+## 2. Page-by-Page Breakdown
+
+### 2.1 Login Page
+- **Purpose:** Authenticate existing users and serve as the app entry point.
+- **Main features:**
+  - Email/phone + password fields
+  - "Remember me" toggle
+  - Forgot password link
+  - Social login options (Google, Apple, phone OTP)
+  - Link to Sign Up page
+- **Form validations:**
+  - Email: valid format (regex) or valid phone number
+  - Password: minimum 8 characters
+  - Inline error messages on blur/submit
+  - Loading state on submit; disable button while authenticating
+
+### 2.2 Sign Up Page
+- **Purpose:** Register new users.
+- **Main features:**
+  - Full name, email/phone, password, confirm password
+  - Terms & conditions checkbox
+  - Profile photo upload (optional)
+  - Link back to Login
+- **Form validations:**
+  - Name: required, 2+ characters
+  - Email/phone: unique, valid format
+  - Password: min 8 chars, at least 1 letter + 1 number
+  - Confirm password: must match password
+  - Terms checkbox: must be checked
+  - Async availability check for email/phone
+
+### 2.3 Chat Window
+- **Purpose:** Real-time messaging screen for one-on-one or group chats.
+- **Main features:**
+  - Message bubbles (sent/received), timestamps, read receipts (sent/delivered/read)
+  - Text input with emoji picker and attachment button
+  - Voice note recording button
+  - Message reactions, reply, forward, delete
+  - Typing indicator
+  - Pin messages, search within conversation
+  - Scroll-to-bottom button with unread count
+- **Functional requirements:**
+  - WebSocket/Socket connection for real-time delivery
+  - Message pagination (load older messages on scroll up)
+  - Optimistic UI: show sending state, retry on failure
+  - Image/file previews inline
+
+### 2.4 Chat List
+- **Purpose:** Dashboard of all active conversations.
+- **Main features:**
+  - Conversation rows: avatar, name, last message, timestamp, unread badge
+  - Search bar to filter conversations
+  - Pinned conversations section
+  - Swipe actions (archive, mute, delete)
+  - "New chat" floating action button (FAB)
+  - Pull-to-refresh
+- **Functional requirements:**
+  - Real-time update of last message and unread counts
+  - Sort by recent / pinned / unread
+  - Empty state illustration when no chats
+
+### 2.5 Notifications
+- **Purpose:** Central feed of alerts.
+- **Main features:**
+  - Notification list: message alerts, mentions, group invites, call missed
+  - Mark as read / mark all as read
+  - Filter by type (messages, calls, system)
+  - Deep-link into the relevant chat or call
+- **Functional requirements:**
+  - Push notification integration (FCM/APNs)
+  - Unread count badge on app icon / tab
+  - Pagination or infinite scroll
+
+### 2.6 New Chat
+- **Purpose:** Start a new one-on-one or group conversation.
+- **Main features:**
+  - Contact list with search
+  - Multi-select contacts to form a group
+  - "New group" option linking to Groups page
+  - Recently contacted section
+- **Functional requirements:**
+  - Contact sync permission handling
+  - Search across contacts and recent chats
+  - On selection, navigate to Chat Window (or create group first)
+
+### 2.7 Profile
+- **Purpose:** View and edit own profile; view other users' profiles.
+- **Main features:**
+  - Avatar, name, status/"about" text, phone, email
+  - Edit profile action
+  - Shared media preview
+  - Block / report user (for other profiles)
+  - Logout option
+- **Functional requirements:**
+  - Image upload with cropping
+  - Validation: name length, about text max length (e.g., 139 chars)
+  - Profile completeness indicator (optional)
+
+### 2.8 Settings
+- **Purpose:** App-wide configuration.
+- **Main features:**
+  - Account settings (change number, password, delete account)
+  - Privacy settings (last seen, read receipts, profiles photo visibility)
+  - Notification preferences (tones, popups)
+  - Data & storage usage
+  - Language selection
+  - Link to Themes, Help & Support, About
+- **Functional requirements:**
+  - Toggle switches persist immediately
+  - Confirmation dialogs for destructive actions (delete account, clear data)
+
+### 2.9 Media
+- **Purpose:** Browse all shared media within a chat or globally.
+- **Main features:**
+  - Grid of photos, videos, documents, links
+  - Filter by media type and date
+  - Select multiple for bulk download/delete
+  - Preview full-screen viewer with swipe navigation
+- **Functional requirements:**
+  - Lazy loading / infinite scroll
+  - Thumbnail generation for videos and docs
+
+### 2.10 Calls
+- **Purpose:** Call history and call initiation.
+- **Main features:**
+  - Call log: incoming/outgoing/missed, duration, timestamp
+  - Call filters (all, missed)
+  - "New call" button to dial from contacts
+  - In-call screen: mute, speaker, video toggle, end call
+- **Functional requirements:**
+  - WebRTC integration for voice/video
+  - Call permissions (microphone, camera)
+  - Call status states: ringing, connected, ended, failed
+
+### 2.11 Themes
+- **Purpose:** Customize app appearance.
+- **Main features:**
+  - Light / Dark / System mode selector
+  - Color theme presets (accent colors)
+  - Chat background options (solid, wallpaper, custom image)
+  - Bubble style options
+- **Functional requirements:**
+  - Theme applies instantly and persists across sessions
+  - Store preference in local storage / user profile
+
+### 2.12 Groups
+- **Purpose:** Create and manage group conversations.
+- **Main features:**
+  - Group list with member counts
+  - Create group: name, photo, select members
+  - Group settings: rename, change photo, add/remove members, make admin
+  - Leave group, delete group (admin)
+- **Functional requirements:**
+  - Member limit validation (e.g., max 256 members)
+  - Admin-only actions restricted by permission checks
+  - Group invite links (optional)
+
+### 2.13 Help & Support
+- **Purpose:** User assistance.
+- **Main features:**
+  - FAQ accordion
+  - Search help articles
+  - Contact support form (subject, message, attachment)
+  - Report a problem flow
+- **Functional requirements:**
+  - Form validation on support form
+  - Ticket creation and confirmation state
+
+### 2.14 About
+- **Purpose:** App information and legal.
+- **Main features:**
+  - App logo, name, version number
+  - Terms of Service and Privacy Policy links
+  - Rate app / share app buttons
+  - Credits and licenses
+- **Functional requirements:**
+  - Version pulled from build config
+  - External links open in browser/in-app webview
+
+---
+
+## 3. Reusable UI Components
+
+### Atoms
+- **Button** (primary, secondary, ghost, danger; sizes: sm, md, lg; states: default, loading, disabled)
+- **Input field** (text, email, password, phone; with label, error, helper text, icon variants)
+- **Avatar** (image or initials fallback; sizes; presence dot)
+- **Badge** (unread count, notification dot)
+- **Icon** (consistent icon set, outlined/filled)
+- **Divider**, **Spacer**, **Text styles** (headings, body, caption)
+
+### Molecules
+- **Message bubble** (sent/received variants; with timestamp, ticks, reactions, reply preview)
+- **Chat list item** (avatar, name, last message, time, unread badge)
+- **Notification item** (icon, title, body, time, unread state)
+- **Call log item** (direction icon, name, duration, time)
+- **Media thumbnail** (image/video/doc variants)
+- **Settings row** (icon, label, toggle/chevron/value)
+- **Form field group** (label + input + error message)
+- **Tab bar / Bottom navigation**
+- **App bar / Header** (back button, title, actions)
+
+### Organisms
+- **Chat header** (avatar, name, online status, call/video buttons, menu)
+- **Message composer** (input, emoji, attachment, send button, voice record)
+- **Contact list item with checkbox** (for multi-select in New Chat / Groups)
+- **Media grid**
+- **Profile header** (large avatar, name, actions)
+
+### Patterns
+- **Authentication flow** (Login / Sign Up shared layout)
+- **Empty state** (illustration + text + action button)
+- **Confirmation dialog** (destructive actions)
+- **Bottom sheet** (actions, filters)
+- **Toast / Snackbar** (feedback messages)
+
+---
+
+## 4. Navigation and User Flow
+
+### 4.1 Auth Flow
+```
+Login ----> Sign Up
+  |            |
+  +--- success -+----> Chat List (main app)
+  |
+  +--- forgot password ----> (OTP/reset flow)
+```
+
+### 4.2 Main App Navigation (Bottom Tab Bar)
+The core app uses a bottom tab bar with 4-5 tabs:
+- **Chats** (Chat List) - default tab
+- **Calls** (Calls)
+- **Notifications** (Notifications)
+- **Settings** (Settings) - or Profile avatar opens Profile
+
+### 4.3 Key Flows
+
+| Flow | Path |
+|------|------|
+| Open a conversation | Chat List -> Chat Window |
+| Start new chat | Chat List (FAB) -> New Chat -> select contact -> Chat Window |
+| Create group | New Chat -> New Group -> Groups (create) -> Chat Window |
+| View profile (own) | Chat List header avatar -> Profile -> Settings |
+| View profile (other) | Chat Window header -> Profile |
+| Share media | Chat Window -> Media (or long-press message) |
+| Change theme | Settings -> Themes -> back to Settings |
+| Manage group | Chat List -> Groups -> select group -> Group settings |
+| Get help | Settings -> Help & Support |
+| App info | Settings -> About |
+
+### 4.4 Navigation Rules
+- Auth pages are outside the main tab bar (full-screen, no tabs).
+- Chat Window and Profile (other user) are pushed screens (hide tab bar, show back button).
+- Settings sub-pages (Themes, Help, About, Media) are pushed screens with back navigation.
+- Deep links: notifications open the relevant Chat Window or Calls tab.
+
+---
+
+## 5. Functional Requirements & Validations Summary
+
+| Page | Key validations / rules |
+|------|------------------------|
+| Login | Valid email/phone format; password min 8 chars; error on failed auth |
+| Sign Up | Unique email/phone; password strength (letter + number); confirm match; terms accepted |
+| Chat Window | Message non-empty; attachment size limit (e.g., 16 MB); rate limiting on send |
+| New Chat | At least 1 contact selected for group; group name required |
+| Profile | Name required; about text max 139 chars; valid image type/size |
+| Settings | Confirmation for delete account / clear data |
+| Groups | Group name required; member limit enforced; admin permission checks |
+| Help & Support | Subject and message required; valid attachment type |
+
+### Cross-cutting requirements
+- **Real-time:** WebSocket connection for messages, typing indicators, presence.
+- **Push notifications:** FCM (Android) / APNs (iOS).
+- **Permissions:** contacts, camera, microphone, storage, notifications.
+- **Offline support:** message queue with retry; cached chat list.
+- **Security:** encrypted transport (TLS), token-based auth (JWT/OAuth), secure storage of tokens.
+
+---
+
+## 6. Suggested Project Folder Structure
+
+```
+chat-app/
+├── src/
+│   ├── assets/               # Images, icons, fonts, themes
+│   ├── components/           # Reusable UI components
+│   │   ├── atoms/            # Button, Input, Avatar, Badge, Icon
+│   │   ├── molecules/        # MessageBubble, ChatListItem, SettingsRow
+│   │   └── organisms/        # ChatHeader, MessageComposer, MediaGrid
+│   ├── screens/              # One folder per page
+│   │   ├── auth/
+│   │   │   ├── Login/
+│   │   │   └── SignUp/
+│   │   ├── chats/
+│   │   │   ├── ChatList/
+│   │   │   ├── ChatWindow/
+│   │   │   ├── NewChat/
+│   │   │   └── Groups/
+│   │   ├── notifications/
+│   │   ├── profile/
+│   │   ├── settings/
+│   │   │   ├── Settings/
+│   │   │   ├── Themes/
+│   │   │   └── About/
+│   │   ├── media/
+│   │   ├── calls/
+│   │   └── help/
+│   ├── navigation/           # Navigator setup, route definitions
+│   ├── services/             # API client, WebSocket, push notifications
+│   ├── store/                # State management (context, redux, zustand)
+│   ├── hooks/                # Custom hooks (useChat, useAuth, useTheme)
+│   ├── utils/                # Validation, formatting, constants
+│   └── theme/                # Colors, typography, themes (light/dark)
+├── tests/                    # Unit and integration tests
+├── package.json
+└── README.md
+```
+
+---
+
+## 7. Technologies Required
+
+### Design (Figma)
+- **Figma** for all UI design: pages, components, variants, auto layout
+- **Figma variables** for theming (light/dark, color presets)
+- **Figma components** for all reusable UI (matching Section 3)
+- **Figma prototypes** for navigation flows and user testing
+- **Figma Dev Mode** for design-to-code handoff (tokens, specs)
+
+### Frontend (select one stack)
+- **React Native (Expo)** - recommended for cross-platform mobile
+- **Flutter** - alternative cross-platform option
+- **React (web)** - if a web app is the target
+
+### Backend & Services
+- **Realtime:** Socket.io / Firebase Realtime Database / Supabase Realtime
+- **Push notifications:** Firebase Cloud Messaging (FCM)
+- **Calls:** WebRTC (Twilio, Agora, or Daily.co)
+- **Storage:** Firebase Storage / S3 for media
+- **Auth:** Firebase Auth / Auth0 / custom JWT
+
+### State, Routing, Validation
+- **State:** Zustand / Redux Toolkit / React Context
+- **Routing:** React Navigation (RN) / GoRouter (Flutter)
+- **Validation:** Zod / Yup / Formik
+
+### Testing
+- **Unit:** Jest / Vitest
+- **Component:** React Testing Library
+- **E2E:** Detox / Maestro / Playwright
+
+---
+
+## 8. Development and Testing Order
+
+### Phase 1: Design & Setup
+1. Create Figma file: set up design system (colors, typography, spacing)
+2. Design atoms and molecules as Figma components with variants
+3. Design the 14 pages using the components
+4. Build clickable prototype in Figma; validate navigation flows with users
+5. Set up project repo, folder structure, theme tokens, navigation shell
+
+### Phase 2: Auth & Core Shell
+6. Build Login and Sign Up screens with validations
+7. Implement auth flow (login/logout, token storage)
+8. Build bottom tab bar navigation and app shell
+
+### Phase 3: Messaging Core
+9. Build Chat List with mock data
+10. Build Chat Window: message bubbles, composer, send message
+11. Integrate real-time messaging (WebSocket)
+12. Build New Chat flow with contact selection
+
+### Phase 4: Secondary Features
+13. Notifications page + push notification integration
+14. Profile (view/edit) and Settings
+15. Media page (grid, preview)
+16. Calls page + WebRTC call integration
+17. Themes page (light/dark, colors, backgrounds)
+18. Groups page (create/manage groups)
+19. Help & Support and About pages
+
+### Phase 5: Polish & Testing
+20. Empty states, loading states, error states, animations
+21. **Unit tests** for components, utils, validations
+22. **Integration tests** for auth flow, chat send/receive
+23. **E2E tests** for critical flows: signup -> login -> send message -> receive message
+24. Usability testing of the Figma prototype (before/during development)
+25. Cross-device testing (small/large screens, Android/iOS)
+26. Performance pass: list scrolling, image loading, real-time latency
+
+### Testing gates
+- After Phase 2: auth flow E2E test passes
+- After Phase 3: send/receive message integration test passes
+- After Phase 4: each screen has component tests + visual review
+- Final: full E2E suite green on both platforms
+
+---
+
+## 9. Figma-Specific Tips
+
+- Use **components with variants** for buttons, inputs, badges, message bubbles so changes propagate everywhere.
+- Use **Figma variables** for color modes (light/dark) and accent themes; export them as design tokens for development.
+- Use **auto layout** everywhere so screens adapt to different screen sizes.
+- Build the **bottom tab bar and app bar** once as components and reuse across all main screens.
+- Use **prototype interactions** (on click -> navigate to) to demonstrate every flow in Section 4 before coding.
+- Enable **Dev Mode** to inspect spacing, assets, and copy tokens during development.
